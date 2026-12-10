@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {lastWeek,sortRows,buildReport,escapeHTML} from './core.mjs';
+assert.deepEqual(lastWeek('2026-12-10'),['2026-11-30','2026-12-06']);
+assert.deepEqual(lastWeek('2026-12-07'),['2026-11-30','2026-12-06']);
+assert.deepEqual(lastWeek('2026-12-06'),['2026-11-23','2026-11-29']);
+assert.deepEqual(sortRows([['a',null],['b',0],['c',2]],1,true),[['c',2],['b',0],['a',null]]);
+assert.deepEqual(sortRows([['a',null],['b',0],['c',2]],1,false),[['b',0],['c',2],['a',null]]);
+assert.equal(escapeHTML('<img onerror="evil">'),'&lt;img onerror=&quot;evil&quot;&gt;');
+const r={date_from:'2026-11-30',date_to:'2026-12-06',current:{ad:100},previous:{ad:200},checked_at:'2026-12-10T10:00:00+03:00',editorial:['Статусы подтверждены 01.01.2026','Радио:','факт запуска не подтверждён'],social:{rows:[['2026-11-29',10,20,30],['2026-12-06',12,19,35]]}};
+const report=buildReport(r);assert.ok(report.complete);assert.match(report.text,/MAX — 35 \(\+5\)/);assert.match(report.text,/ТГ — 12 \(\+2\)/);assert.match(report.text,/ВК — 19 \(-1\)/);assert.match(report.html,/<strong>Подписчики:<\/strong>/);assert.match(report.text,/факт запуска не подтверждён/);
+r.social.rows[1][1]=null;assert.ok(!buildReport(r).complete);assert.match(buildReport(r).text,/нет подтверждённого замера/);
+console.log('Core checks passed.');
